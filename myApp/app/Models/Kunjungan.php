@@ -12,27 +12,28 @@ class Kunjungan extends Model
     use HasFactory;
 
     protected $table = 'kunjungans';
-    protected $primaryKey = 'id_kunjungan';
+
+    protected $primaryKey = 'id';
 
     protected $fillable = [
-        'id_pasien',
-        'id_dokter',
-        'id_poli',
-        'tanggal',
+        'pasien_id',
+        'dokter_id',
+        'poli_id',
+        'tanggal_kunjungan',
         'status',
-        'keluhan_awal',
+        'keluhan',
     ];
 
     protected $casts = [
-        'tanggal' => 'date',
+        'tanggal_kunjungan' => 'date',
     ];
 
     public function pasien(): BelongsTo
     {
         return $this->belongsTo(
             Pasien::class,
-            'id_pasien',
-            'id_pasien'
+            'pasien_id',
+            'id'
         );
     }
 
@@ -40,8 +41,8 @@ class Kunjungan extends Model
     {
         return $this->belongsTo(
             Dokter::class,
-            'id_dokter',
-            'id_dokter'
+            'dokter_id',
+            'id'
         );
     }
 
@@ -49,8 +50,8 @@ class Kunjungan extends Model
     {
         return $this->belongsTo(
             Poli::class,
-            'id_poli',
-            'id_poli'
+            'poli_id',
+            'id'
         );
     }
 
@@ -58,8 +59,8 @@ class Kunjungan extends Model
     {
         return $this->hasOne(
             Antrean::class,
-            'id_kunjungan',
-            'id_kunjungan'
+            'kunjungan_id',
+            'id'
         );
     }
 
@@ -67,8 +68,8 @@ class Kunjungan extends Model
     {
         return $this->hasOne(
             Pemeriksaan::class,
-            'id_kunjungan',
-            'id_kunjungan'
+            'kunjungan_id',
+            'id'
         );
     }
 
@@ -76,8 +77,24 @@ class Kunjungan extends Model
     {
         return $this->hasOne(
             Diagnosis::class,
-            'id_kunjungan',
-            'id_kunjungan'
+            'kunjungan_id',
+            'id'
         );
+    }
+
+    /**
+     * Alias accessor agar $kunjungan->tanggal mengembalikan tanggal_kunjungan.
+     */
+    public function getTanggalAttribute()
+    {
+        return $this->tanggal_kunjungan;
+    }
+
+    /**
+     * Alias accessor agar $kunjungan->keluhan_awal mengembalikan keluhan.
+     */
+    public function getKeluhanAwalAttribute()
+    {
+        return $this->keluhan;
     }
 }

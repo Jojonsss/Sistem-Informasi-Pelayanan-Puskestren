@@ -12,9 +12,6 @@ use Illuminate\Support\Facades\DB;
 
 class PasienController extends Controller
 {
-    /**
-     * Mengambil profil pasien berdasarkan akun yang sedang login.
-     */
     private function profilPasien(): Pasien
     {
         $user = auth()->user();
@@ -23,40 +20,31 @@ class PasienController extends Controller
             abort(401, 'Silakan login terlebih dahulu.');
         }
 
-       $pasien = Pasien::where('user_id', $user->id)->first();
+        $pasien = Pasien::where('user_id', $user->id)->first();
 
         if (!$pasien) {
-            abort(
-                404,
-                'Profil pasien belum terhubung dengan akun ini. Hubungi administrator.'
-            );
+            abort(404, 'Profil pasien belum terhubung dengan akun ini.');
         }
 
         return $pasien;
     }
 
-    /**
-     * Dashboard pasien.
-     */
     public function dashboard()
     {
         $pasien = $this->profilPasien();
 
         $totalKunjungan = Kunjungan::where(
-            'id_pasien',
-            $pasien->id_pasien
+            'pasien_id',
+            $pasien->id
         )->count();
 
         $antreanAktif = Antrean::whereHas(
             'kunjungan',
-            fn ($q) => $q->where(
-                'id_pasien',
-                $pasien->id_pasien
-            )
+            fn ($q) => $q->where('pasien_id', $pasien->id)
         )
             ->whereIn('status', ['menunggu', 'dipanggil'])
             ->with(['kunjungan.poli', 'kunjungan.dokter'])
-            ->latest('id_antrean')
+            ->latest('id')
             ->first();
 
         return view('pasien.dashboard', compact(
@@ -66,18 +54,12 @@ class PasienController extends Controller
         ));
     }
 
-    /**
-     * Menampilkan formulir pendaftaran kunjungan.
-     */
     public function createKunjungan()
     {
         $pasien = $this->profilPasien();
 
-        $polis = Poli::orderBy('nama_poli')->get();
-
-        $dokters = Dokter::with('poli')
-            ->orderBy('nama')
-            ->get();
+        $polis = Poli::where('status', 'aktif')->orderBy('nama_poli')->get();
+        $dokters = Dokter::with('poli')->orderBy('nama')->get();
 
         return view('pasien.pendaftaran', compact(
             'pasien',
@@ -86,9 +68,6 @@ class PasienController extends Controller
         ));
     }
 
-    /**
-     * Menyimpan pendaftaran dan membuat nomor antrean.
-     */
     public function storeKunjungan(Request $request)
     {
         $pasien = $this->profilPasien();
@@ -97,12 +76,12 @@ class PasienController extends Controller
             'id_poli' => [
                 'required',
                 'integer',
-                'exists:polis,id_poli',
+                'exists:polis,id',
             ],
             'id_dokter' => [
                 'required',
                 'integer',
-                'exists:dokters,id_dokter',
+                'exists:dokters,id',
             ],
             'tanggal' => [
                 'required',
@@ -114,45 +93,52 @@ class PasienController extends Controller
                 'string',
                 'max:2000',
             ],
+        ], [
+            'id_poli.required' => 'Silakan pilih poli terlebih dahulu.',
+            'id_poli.exists' => 'Poli yang dipilih tidak ditemukan.',
+            'id_dokter.required' => 'Silakan pilih dokter terlebih dahulu.',
+            'id_dokter.exists' => 'Dokter yang dipilih tidak ditemukan.',
+            'tanggal.required' => 'Tanggal kunjungan wajib diisi.',
+            'tanggal.after_or_equal' => 'Tanggal kunjungan tidak boleh sebelum hari ini.',
+            'keluhan_awal.required' => 'Keluhan awal wajib diisi.',
+            'keluhan_awal.max' => 'Keluhan awal maksimal 2000 karakter.',
         ]);
 
-        $dokterSesuaiPoli = Dokter::where(
-            'id_dokter',
-            $data['id_dokter']
-        )
-            ->where('id_poli', $data['id_poli'])
+        // Pastikan dokter benar-benar terdaftar pada poli yang dipilih.
+        $dokterSesuaiPoli = Dokter::where('id', $data['id_dokter'])
+            ->where('poli_id', $data['id_poli'])
             ->exists();
 
         if (!$dokterSesuaiPoli) {
             return back()
                 ->withErrors([
-                    'id_dokter' =>
-                        'Dokter tidak sesuai dengan poli yang dipilih.',
+                    'id_dokter' => 'Dokter tidak sesuai dengan poli yang dipilih.',
                 ])
                 ->withInput();
         }
 
         DB::transaction(function () use ($data, $pasien) {
             $kunjungan = Kunjungan::create([
-                'id_pasien' => $pasien->id_pasien,
-                'id_dokter' => $data['id_dokter'],
-                'id_poli' => $data['id_poli'],
-                'tanggal' => $data['tanggal'],
-                'keluhan_awal' => $data['keluhan_awal'],
-                'status' => 'terdaftar',
+                'pasien_id' => $pasien->id,
+                'dokter_id' => $data['id_dokter'],
+                'poli_id' => $data['id_poli'],
+                'tanggal_kunjungan' => $data['tanggal'],
+                'keluhan' => $data['keluhan_awal'],
+                'status' => 'menunggu',
             ]);
 
             $nomorBerikutnya = Antrean::whereHas(
                 'kunjungan',
                 fn ($q) => $q
-                    ->where('id_poli', $data['id_poli'])
-                    ->whereDate('tanggal', $data['tanggal'])
+                    ->where('poli_id', $data['id_poli'])
+                    ->whereDate('tanggal_kunjungan', $data['tanggal'])
             )->count() + 1;
 
             Antrean::create([
-                'id_kunjungan' => $kunjungan->id_kunjungan,
-                'nomor_antrean' => $nomorBerikutnya,
+                'kunjungan_id' => $kunjungan->id,
+                'nomor_antrian' => (string) $nomorBerikutnya,
                 'status' => 'menunggu',
+                'waktu_daftar' => now(),
             ]);
         });
 
@@ -161,58 +147,43 @@ class PasienController extends Controller
             ->with('success', 'Pendaftaran kunjungan berhasil.');
     }
 
-    /**
-     * Menampilkan daftar antrean pasien.
-     */
     public function antrean()
     {
         $pasien = $this->profilPasien();
 
         $antreans = Antrean::whereHas(
             'kunjungan',
-            fn ($q) => $q->where(
-                'id_pasien',
-                $pasien->id_pasien
-            )
+            fn ($q) => $q->where('pasien_id', $pasien->id)
         )
             ->with(['kunjungan.poli', 'kunjungan.dokter'])
-            ->latest('id_antrean')
+            ->latest('id')
             ->get();
 
         return view('pasien.antrean', compact('antreans'));
     }
 
-    /**
-     * Menampilkan riwayat kunjungan pasien.
-     */
     public function riwayat()
     {
         $pasien = $this->profilPasien();
 
         $kunjungans = Kunjungan::where(
-            'id_pasien',
-            $pasien->id_pasien
+            'pasien_id',
+            $pasien->id
         )
             ->with(['poli', 'dokter', 'antrean'])
-            ->orderByDesc('tanggal')
+            ->orderByDesc('tanggal_kunjungan')
             ->get();
 
         return view('pasien.riwayat', compact('kunjungans'));
     }
 
-    /**
-     * Endpoint untuk memeriksa status antrean.
-     */
     public function statusAntrean()
     {
         $pasien = $this->profilPasien();
 
         $antreans = Antrean::whereHas(
             'kunjungan',
-            fn ($q) => $q->where(
-                'id_pasien',
-                $pasien->id_pasien
-            )
+            fn ($q) => $q->where('pasien_id', $pasien->id)
         )
             ->with(['kunjungan.poli', 'kunjungan.dokter'])
             ->whereIn('status', ['menunggu', 'dipanggil'])

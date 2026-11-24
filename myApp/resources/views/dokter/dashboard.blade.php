@@ -177,6 +177,11 @@
         </div>
 
         <div class="stat">
+            <div class="stat-label">Sedang Diperiksa</div>
+            <div class="stat-number">{{ $diperiksa }}</div>
+        </div>
+
+        <div class="stat">
             <div class="stat-label">Kunjungan Selesai</div>
             <div class="stat-number">{{ $selesai }}</div>
         </div>

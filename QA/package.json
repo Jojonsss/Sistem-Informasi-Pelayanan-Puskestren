@@ -1,0 +1,17 @@
+{
+  "name": "qa",
+  "version": "1.0.0",
+  "description": "**Versi:** 1.1 | **Tanggal:** 2026-11-24",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "docx": "^9.16.0",
+    "puppeteer-core": "^25.18.1"
+  }
+}

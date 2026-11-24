@@ -48,4 +48,12 @@ class User extends Authenticatable
     {
         return $this->hasOne(Dokter::class, 'user_id', 'id');
     }
+
+    /**
+     * Accessor agar auth()->user()->nama berfungsi seperti auth()->user()->name.
+     */
+    public function getNamaAttribute(): ?string
+    {
+        return $this->name;
+    }
 }

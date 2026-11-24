@@ -2,34 +2,40 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Antrean extends Model
 {
-    use HasFactory;
-
     protected $table = 'antreans';
-    protected $primaryKey = 'id_antrean';
+
+    protected $primaryKey = 'id';
 
     protected $fillable = [
-        'id_kunjungan',
-        'nomor_antrean',
+        'kunjungan_id',
+        'nomor_antrian',
         'status',
-        'waktu_panggil',
+        'waktu_daftar',
     ];
 
     protected $casts = [
-        'waktu_panggil' => 'datetime',
+        'waktu_daftar' => 'datetime',
     ];
 
     public function kunjungan(): BelongsTo
     {
         return $this->belongsTo(
             Kunjungan::class,
-            'id_kunjungan',
-            'id_kunjungan'
+            'kunjungan_id',
+            'id'
         );
+    }
+
+    /**
+     * Alias accessor agar $antrean->nomor_antrean mengembalikan nomor_antrian.
+     */
+    public function getNomorAntreanAttribute()
+    {
+        return $this->nomor_antrian;
     }
 }

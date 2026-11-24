@@ -23,6 +23,10 @@ class DokterController extends Controller
             ->where('status', 'menunggu')
             ->count();
 
+        $diperiksa = DB::table('kunjungans')
+            ->where('status', 'diperiksa')
+            ->count();
+
         $selesai = DB::table('kunjungans')
             ->where('status', 'selesai')
             ->count();
@@ -45,6 +49,7 @@ class DokterController extends Controller
             'totalPasien',
             'kunjunganHariIni',
             'menunggu',
+            'diperiksa',
             'selesai',
             'kunjunganTerbaru'
         ));

@@ -12,25 +12,40 @@ class Pasien extends Model
     use HasFactory;
 
     protected $table = 'pasiens';
-    protected $primaryKey = 'id_pasien';
+
+    protected $primaryKey = 'id';
 
     protected $fillable = [
         'user_id',
         'jenis_pasien',
-        'nama',
-        'alamat',
-        'asrama',
         'no_identitas',
-        'tanggal_lahir',
+        'alamat',
+        'no_hp',
     ];
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'user_id', 'id_user');
+        return $this->belongsTo(User::class, 'user_id', 'id');
     }
 
     public function kunjungans(): HasMany
     {
-        return $this->hasMany(Kunjungan::class, 'id_pasien', 'id_pasien');
+        return $this->hasMany(Kunjungan::class, 'pasien_id', 'id');
+    }
+
+    /**
+     * Accessor untuk nama pasien yang diambil dari relasi user.
+     */
+    public function getNamaAttribute(): ?string
+    {
+        return $this->user?->name;
+    }
+
+    /**
+     * Accessor kompatibilitas untuk kode yang mengakses id_pasien.
+     */
+    public function getIdPasienAttribute(): int
+    {
+        return $this->id;
     }
 }

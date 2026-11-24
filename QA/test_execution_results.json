@@ -1,0 +1,156 @@
+{
+    "TC-AUTH-001": {
+        "id": "TC-AUTH-001",
+        "name": "Login Sukses sebagai Admin",
+        "status": "PASSED",
+        "actual": "Berhasil login sebagai admin (wilkinson.earnest@example.com), redirect ke /admin/dashboard.",
+        "notes": ""
+    },
+    "TC-AUTH-002": {
+        "id": "TC-AUTH-002",
+        "name": "Login Sukses sebagai Dokter",
+        "status": "PASSED",
+        "actual": "Berhasil login sebagai dokter (misael.trantow@example.net), redirect ke /dokter/dashboard.",
+        "notes": ""
+    },
+    "TC-AUTH-003": {
+        "id": "TC-AUTH-003",
+        "name": "Login Sukses sebagai Pasien",
+        "status": "PASSED",
+        "actual": "Berhasil login sebagai pasien (lizzie.hills@example.net), redirect ke /pasien/dashboard.",
+        "notes": ""
+    },
+    "TC-AUTH-004": {
+        "id": "TC-AUTH-004",
+        "name": "Login Gagal \u2014 Password Salah",
+        "status": "PASSED",
+        "actual": "Login ditolak dengan benar. Pesan error: 'Email atau password salah atau akun tidak aktif.'",
+        "notes": ""
+    },
+    "TC-AUTH-005": {
+        "id": "TC-AUTH-005",
+        "name": "Login Gagal \u2014 Akun Nonaktif",
+        "status": "PASSED",
+        "actual": "Login akun nonaktif ditolak dengan benar. Pesan error: 'Email atau password salah atau akun tidak aktif.'",
+        "notes": ""
+    },
+    "TC-AUTH-006": {
+        "id": "TC-AUTH-006",
+        "name": "Login Gagal \u2014 Field Kosong",
+        "status": "PASSED",
+        "actual": "Validasi form menolak submit kosong untuk email dan password.",
+        "notes": ""
+    },
+    "TC-AUTH-007": {
+        "id": "TC-AUTH-007",
+        "name": "Logout",
+        "status": "PASSED",
+        "actual": "Sesi berhasil dihapus, user ter-logout, redirect ke http://localhost/login",
+        "notes": ""
+    },
+    "TC-PAS-001": {
+        "id": "TC-PAS-001",
+        "name": "Akses Dashboard Pasien",
+        "status": "PASSED",
+        "actual": "Dashboard pasien berhasil dirender tanpa error 500, nama pasien 'Prof. Willy Hermiston' tampil via accessor.",
+        "notes": ""
+    },
+    "TC-PAS-002": {
+        "id": "TC-PAS-002",
+        "name": "Pendaftaran Kunjungan Berhasil",
+        "status": "PASSED",
+        "actual": "Kunjungan ID #7 berhasil dibuat dengan nomor antrean '2', redirect ke http://localhost/pasien/antrean",
+        "notes": ""
+    },
+    "TC-PAS-003": {
+        "id": "TC-PAS-003",
+        "name": "Pendaftaran Kunjungan Gagal \u2014 Field Wajib Kosong",
+        "status": "PASSED",
+        "actual": "Validasi form menolak submit kosong untuk 4 field wajib (id_poli, id_dokter, tanggal, keluhan_awal).",
+        "notes": ""
+    },
+    "TC-PAS-004": {
+        "id": "TC-PAS-004",
+        "name": "Lihat Antrean",
+        "status": "PASSED",
+        "actual": "Halaman antrean berhasil dimuat dan accessor nomor antrean berfungsi tanpa error.",
+        "notes": ""
+    },
+    "TC-PAS-005": {
+        "id": "TC-PAS-005",
+        "name": "Lihat Riwayat Kunjungan",
+        "status": "PASSED",
+        "actual": "Halaman riwayat kunjungan dimuat, accessor tanggal dan keluhan_awal bekerja.",
+        "notes": ""
+    },
+    "TC-DOK-001": {
+        "id": "TC-DOK-001",
+        "name": "Dashboard Dokter \u2014 Statistik",
+        "status": "PASSED",
+        "actual": "Dashboard dokter dimuat dan kartu statistik 'Sedang Diperiksa' tampil.",
+        "notes": ""
+    },
+    "TC-DOK-002": {
+        "id": "TC-DOK-002",
+        "name": "Pencarian Pasien",
+        "status": "PASSED",
+        "actual": "Pencarian pasien dengan query 'Prof.' berhasil menampilkan data pasien terkait.",
+        "notes": ""
+    },
+    "TC-DOK-003": {
+        "id": "TC-DOK-003",
+        "name": "Simpan Pemeriksaan",
+        "status": "PASSED",
+        "actual": "Pemeriksaan kunjungan #7 berhasil disimpan, status kunjungan berubah menjadi 'diperiksa'.",
+        "notes": ""
+    },
+    "TC-DOK-004": {
+        "id": "TC-DOK-004",
+        "name": "Simpan Diagnosis",
+        "status": "PASSED",
+        "actual": "Diagnosis untuk kunjungan #7 berhasil disimpan di database, redirect ke /dokter/diagnosis.",
+        "notes": ""
+    },
+    "TC-ADM-001": {
+        "id": "TC-ADM-001",
+        "name": "Tambah Pengguna Baru \u2014 Sukses",
+        "status": "PASSED",
+        "actual": "User baru 'qatest.1795506565@example.com' berhasil dibuat di database dan redirect ke /admin/users.",
+        "notes": ""
+    },
+    "TC-ADM-002": {
+        "id": "TC-ADM-002",
+        "name": "Tambah Pengguna \u2014 Email Duplikat",
+        "status": "PASSED",
+        "actual": "Validasi menolak email duplikat (wilkinson.earnest@example.com) sesuai harapan.",
+        "notes": ""
+    },
+    "TC-ADM-003": {
+        "id": "TC-ADM-003",
+        "name": "Tambah Pengguna \u2014 Password Terlalu Pendek",
+        "status": "PASSED",
+        "actual": "Validasi menolak password < 8 karakter sesuai aturan keamanan.",
+        "notes": ""
+    },
+    "TC-ADM-004": {
+        "id": "TC-ADM-004",
+        "name": "Hapus Akun Sendiri (Proteksi Self-Delete)",
+        "status": "PASSED",
+        "actual": "Proteksi self-delete aktif: akun admin tidak terhapus dan pesan error 'Akun yang sedang login tidak dapat dihapus.' muncul.",
+        "notes": ""
+    },
+    "TC-SEC-001": {
+        "id": "TC-SEC-001",
+        "name": "Akses Silang Role \u2014 Pasien ke Admin",
+        "status": "PASSED",
+        "actual": "Akses silang role diblokir dengan HTTP 403 Forbidden: 'Anda tidak memiliki akses ke halaman ini.'.",
+        "notes": ""
+    },
+    "TC-SEC-002": {
+        "id": "TC-SEC-002",
+        "name": "Akses Tanpa Login",
+        "status": "PASSED",
+        "actual": "Semua route terproteksi (/admin/dashboard, /dokter/dashboard, /pasien/dashboard) meredirect request unauthenticated ke http://localhost/login",
+        "notes": ""
+    }
+}

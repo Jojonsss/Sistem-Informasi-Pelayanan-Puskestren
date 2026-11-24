@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dokumentasi Hasil Testing & Tutorial Puskestren</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #1f2937;
+            background: #f9fafb;
+            margin: 0;
+            padding: 30px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        }
+        h1 {
+            color: #1e3a8a;
+            border-bottom: 3px solid #3b82f6;
+            padding-bottom: 12px;
+            margin-top: 0;
+            font-size: 26px;
+        }
+        h2 {
+            color: #1e40af;
+            margin-top: 35px;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 8px;
+            font-size: 20px;
+        }
+        h3 {
+            color: #047857;
+            margin-top: 25px;
+            font-size: 16px;
+        }
+        .meta-box {
+            background: #eff6ff;
+            border-left: 5px solid #3b82f6;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .badge-success {
+            background: #dcfce7;
+            color: #15803d;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin: 15px 0 5px 0;
+            display: block;
+        }
+        .caption {
+            font-size: 13px;
+            color: #6b7280;
+            font-style: italic;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+        }
+        th, td {
+            border: 1px solid #e5e7eb;
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 14px;
+        }
+        th {
+            background: #1e3a8a;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background: #f8fafc;
+        }
+        .no-print-btn {
+            background: #1e3a8a;
+            color: white;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        @media print {
+            body { background: white; padding: 0; }
+            .container { box-shadow: none; padding: 0; max-width: 100%; }
+            .no-print-btn { display: none; }
+            img { max-width: 90%; page-break-inside: avoid; }
+            h2, h3 { page-break-after: avoid; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="no-print-btn" onclick="window.print()">🖨️ Cetak / Simpan sebagai PDF</button>
+
+        <h1>DOKUMENTASI HASIL TESTING & PANDUAN TUTORIAL APLIKASI</h1>
+        <h3 style="color: #4b5563; margin-top: -10px;">SISTEM INFORMASI PELAYANAN PUSKESTREN</h3>
+
+        <div class="meta-box">
+            <p style="margin: 0 0 6px 0;"><strong>Status Pengujian:</strong> <span class="badge-success">100% PASSED (22/22 Test Cases)</span></p>
+            <p style="margin: 0 0 6px 0;"><strong>Versi Dokumen:</strong> 2.0 | <strong>Tanggal:</strong> 24 November 2026</p>
+            <p style="margin: 0;"><strong>Lingkungan Uji:</strong> Localhost Laragon (PHP 8.3.35, MySQL 8.0.30, Laravel 11.31)</p>
+        </div>
+
+        <h2>1. Pendahuluan</h2>
+        <p>Dokumen ini menyajikan panduan operasional lengkap dari awal hingga akhir untuk tiga peran pengguna: Pasien, Dokter, dan Administrator, dilengkapi dengan tangkapan layar asli aplikasi serta hasil pengujian kualitas fungsional.</p>
+
+        <h2>2. Alur 1: Autentikasi Pengguna</h2>
+        <h3>2.1 Halaman Login</h3>
+        <p>Halaman autentikasi utama sistem yang melayani seluruh role.</p>
+        <img src="screenshots/01_halaman_login.png" alt="Halaman Login">
+        <div class="caption">Gambar 1: Halaman Login Utama Puskestren</div>
+
+        <h3>2.2 Pengisian Kredensial</h3>
+        <p>Pengguna memasukkan email dan kata sandi yang telah terverifikasi.</p>
+        <img src="screenshots/02_input_login_pasien.png" alt="Input Login">
+        <div class="caption">Gambar 2: Pengisian Kredensial Akun Pasien</div>
+
+        <h2>3. Alur 2: Pelayanan Pasien</h2>
+        <h3>3.1 Dashboard Pasien</h3>
+        <p>Dashboard memuat nama pasien melalui accessor model yang telah diperbaiki.</p>
+        <img src="screenshots/03_dashboard_pasien.png" alt="Dashboard Pasien">
+        <div class="caption">Gambar 3: Dashboard Pasien</div>
+
+        <h3>3.2 Pendaftaran Kunjungan</h3>
+        <p>Form pendaftaran dengan filter poli dan dokter aktif.</p>
+        <img src="screenshots/04_pendaftaran_kunjungan_pasien.png" alt="Pendaftaran Kunjungan">
+        <div class="caption">Gambar 4: Formulir Pendaftaran Kunjungan</div>
+
+        <h3>3.3 Pengisian Data Keluhan</h3>
+        <p>Pasien mengisi keluhan awal yang dialami.</p>
+        <img src="screenshots/05_pendaftaran_terisi_pasien.png" alt="Keluhan Pasien">
+        <div class="caption">Gambar 5: Keluhan Pasien Terisi</div>
+
+        <h3>3.4 Pemantauan Nomor Antrean</h3>
+        <p>Nomor antrean dibuat secara otomatis dan ditampilkan pada layar antrean.</p>
+        <img src="screenshots/06_antrean_pasien.png" alt="Nomor Antrean">
+        <div class="caption">Gambar 6: Halaman Antrean Pasien</div>
+
+        <h3>3.5 Riwayat Pemeriksaan</h3>
+        <p>Histori kunjungan pasien tersimpan rapi beserta catatan tanggal dan keluhan.</p>
+        <img src="screenshots/07_riwayat_pasien.png" alt="Riwayat Pasien">
+        <div class="caption">Gambar 7: Riwayat Kunjungan Pasien</div>
+
+        <h2>4. Alur 3: Portal Dokter</h2>
+        <h3>4.1 Login Dokter</h3>
+        <img src="screenshots/08_input_login_dokter.png" alt="Login Dokter">
+        <div class="caption">Gambar 8: Form Login Dokter</div>
+
+        <h3>4.2 Dashboard Dokter & Statistik "Sedang Diperiksa"</h3>
+        <p>Dashboard dokter menampilkan indikator "Sedang Diperiksa" yang sebelumnya hilang.</p>
+        <img src="screenshots/09_dashboard_dokter.png" alt="Dashboard Dokter">
+        <div class="caption">Gambar 9: Dashboard Dokter dengan Kartu 'Sedang Diperiksa'</div>
+
+        <h3>4.3 Manajemen Data Pasien</h3>
+        <p>Fitur pencarian dan penelusuran data pasien klinik.</p>
+        <img src="screenshots/10_data_pasien_dokter.png" alt="Data Pasien">
+        <div class="caption">Gambar 10: Daftar Data Pasien Dokter</div>
+
+        <h3>4.4 Pemeriksaan Fisik & Vital</h3>
+        <p>Pencatatan kondisi objektif pasien oleh dokter pemeriksa.</p>
+        <img src="screenshots/11_pemeriksaan_dokter.png" alt="Pemeriksaan Pasien">
+        <div class="caption">Gambar 11: Menu Input Pemeriksaan Dokter</div>
+
+        <h3>4.5 Pencatatan Diagnosis Medis</h3>
+        <p>Input kesimpulan penyakit dan resep/tindakan medis.</p>
+        <img src="screenshots/12_diagnosis_dokter.png" alt="Diagnosis Pasien">
+        <div class="caption">Gambar 12: Menu Pencatatan Diagnosis Medis</div>
+
+        <h2>5. Alur 4: Portal Administrator</h2>
+        <h3>5.1 Login Admin</h3>
+        <img src="screenshots/13_input_login_admin.png" alt="Login Admin">
+        <div class="caption">Gambar 13: Login Administrator</div>
+
+        <h3>5.2 Dashboard Admin</h3>
+        <img src="screenshots/14_dashboard_admin.png" alt="Dashboard Admin">
+        <div class="caption">Gambar 14: Dashboard Administrator</div>
+
+        <h3>5.3 Manajemen Akun Pengguna</h3>
+        <p>Tabel master user dengan proteksi pencegahan hapus akun sendiri (self-delete).</p>
+        <img src="screenshots/15_manajemen_users_admin.png" alt="Manajemen User">
+        <div class="caption">Gambar 15: Manajemen Akun Pengguna</div>
+
+        <h3>5.4 Penambahan Pengguna Baru</h3>
+        <p>Form pendaftaran user dengan standar password minimal 8 karakter dan verifikasi email unik.</p>
+        <img src="screenshots/16_form_tambah_user_admin.png" alt="Tambah Pengguna">
+        <div class="caption">Gambar 16: Form Tambah Pengguna Baru</div>
+
+        <h2>6. Rekapitulasi Hasil Pengujian (100% Passed)</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID Test Case</th>
+                    <th>Modul</th>
+                    <th>Skenario</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>TC-AUTH-001 s/d 007</td><td>AUTH</td><td>Autentikasi, validasi password salah, akun nonaktif, field kosong, & logout</td><td><span class="badge-success">PASSED</span></td></tr>
+                <tr><td>TC-PAS-001 s/d 005</td><td>PASIEN</td><td>Dashboard nama pasien, pendaftaran antrean, validasi form, & riwayat kunjungan</td><td><span class="badge-success">PASSED</span></td></tr>
+                <tr><td>TC-DOK-001 s/d 004</td><td>DOKTER</td><td>Statistik Sedang Diperiksa, cari pasien, simpan pemeriksaan fisik, & diagnosis</td><td><span class="badge-success">PASSED</span></td></tr>
+                <tr><td>TC-ADM-001 s/d 004</td><td>ADMIN</td><td>Tambah user baru, validasi duplikat, proteksi password & self-delete</td><td><span class="badge-success">PASSED</span></td></tr>
+                <tr><td>TC-SEC-001 s/d 002</td><td>SECURITY</td><td>Akses silang role ditolak 403 Forbidden & unauthenticated redirect login</td><td><span class="badge-success">PASSED</span></td></tr>
+            </tbody>
+        </table>
+
+        <h2>7. Kesimpulan</h2>
+        <p>Seluruh alur tutorial telah diuji dari awal sampai akhir tanpa error. Sistem siap digunakan untuk operasional pelayanan kesehatan di lingkungan pesantren.</p>
+    </div>
+</body>
+</html>
