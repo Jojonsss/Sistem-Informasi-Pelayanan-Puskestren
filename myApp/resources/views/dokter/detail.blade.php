@@ -8,7 +8,12 @@
         <h1>Detail Pasien: {{ $pasien->name }}</h1>
         <p class="muted">Informasi identitas dan riwayat kunjungan lengkap pasien.</p>
     </div>
-    <a class="btn btn-secondary" href="{{ route('dokter.pasien') }}">← Kembali ke Daftar Pasien</a>
+    <div class="actions">
+        <a class="btn btn-info" href="{{ route('dokter.riwayat.cetak', ['mode' => 'pasien', 'pasien_id' => $pasien->id]) }}">
+            🖨️ Cetak Riwayat Pasien Ini
+        </a>
+        <a class="btn btn-secondary" href="{{ route('dokter.pasien') }}">← Kembali ke Daftar Pasien</a>
+    </div>
 </div>
 
 <section class="card">
@@ -87,7 +92,7 @@
                                 <a href="{{ route('dokter.pemeriksaan') }}#form-{{ $kunjungan->id }}" class="btn btn-info btn-sm">Periksa</a>
                             @endif
                             @if ($kunjungan->hasil_pemeriksaan)
-                                <a href="{{ route('dokter.diagnosis') }}" class="btn btn-sm">Diagnosis</a>
+                                <a href="{{ route('dokter.diagnosis') }}#diagnosis-{{ $kunjungan->id }}" class="btn btn-sm">Diagnosis</a>
                             @endif
                         </div>
                     </td>

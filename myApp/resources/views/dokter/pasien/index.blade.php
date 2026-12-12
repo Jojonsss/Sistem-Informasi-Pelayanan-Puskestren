@@ -45,6 +45,7 @@
                     <th>Jenis</th>
                     <th>No. Identitas</th>
                     <th>No. HP</th>
+                    <th>Status Akun</th>
                     <th class="aksi-column no-print">Aksi</th>
                 </tr>
             </thead>
@@ -63,6 +64,11 @@
                     </td>
                     <td>{{ $pasien->no_identitas ?? '-' }}</td>
                     <td>{{ $pasien->no_hp ?? '-' }}</td>
+                    <td>
+                        <span class="badge badge-{{ $pasien->user_status ?? 'aktif' }}">
+                            {{ ucfirst($pasien->user_status ?? 'aktif') }}
+                        </span>
+                    </td>
 
                     <td class="aksi-column no-print">
                         <div class="actions">
@@ -99,7 +105,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" class="empty-state">
+                    <td colspan="7" class="empty-state">
                         Data pasien belum tersedia atau tidak ditemukan.
                     </td>
                 </tr>

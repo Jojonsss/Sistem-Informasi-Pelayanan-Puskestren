@@ -124,6 +124,11 @@ Route::middleware([
         'pemeriksaan'
     ])->name('pemeriksaan');
 
+    Route::post('/pemeriksaan-tambah', [
+        DokterController::class,
+        'tambahPemeriksaanDiagnosis'
+    ])->name('pemeriksaan.tambah');
+
     Route::post('/antrean/{kunjunganId}/panggil', [
         DokterController::class,
         'panggilAntrean'
@@ -140,6 +145,11 @@ Route::get('/diagnosis', [
     'diagnosis'
 ])->name('diagnosis');
 
+Route::post('/diagnosis-tambah', [
+    DokterController::class,
+    'tambahDiagnosisPasien'
+])->name('diagnosis.tambah');
+
 Route::post('/diagnosis/{kunjunganId}', [
     DokterController::class,
     'simpanDiagnosis'
@@ -150,6 +160,11 @@ Route::get('/riwayat', [
     DokterController::class,
     'riwayat'
 ])->name('riwayat');
+
+Route::get('/riwayat/cetak', [
+    DokterController::class,
+    'cetakRiwayat'
+])->name('riwayat.cetak');
 
 
 

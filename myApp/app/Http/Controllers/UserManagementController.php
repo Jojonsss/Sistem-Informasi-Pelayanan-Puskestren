@@ -220,7 +220,12 @@ class UserManagementController extends Controller
             ]);
         }
 
-        $user->delete();
+        DB::transaction(function () use ($user) {
+            $user->pasien()?->delete();
+            $user->dokter()?->delete();
+            $user->admin()?->delete();
+            $user->delete();
+        });
 
         return redirect()
             ->route('admin.users.index')

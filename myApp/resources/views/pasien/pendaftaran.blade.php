@@ -25,7 +25,7 @@
                         value="{{ $poli->id }}"
                         @selected((string) old('id_poli') === (string) $poli->id)
                     >
-                        {{ $poli->nama_poli }}
+                        {{ $poli->nama_poli }} ({{ $poli->dokters_aktif_count > 0 ? $poli->dokters_aktif_count . ' dokter' : 'Dokter Siaga' }})
                     </option>
                 @endforeach
             </select>
@@ -42,10 +42,13 @@
                         data-poli="{{ $dokter->poli_id }}"
                         @selected((string) old('id_dokter') === (string) $dokter->id)
                     >
-                        {{ $dokter->nama }} — {{ $dokter->poli?->nama_poli }}
+                        {{ $dokter->nama }} — {{ $dokter->poli?->nama_poli ?? 'Umum' }}
                     </option>
                 @endforeach
             </select>
+            <small id="dokterHint" class="muted" style="display:block;margin-top:6px;font-size:12.5px;">
+                Menampilkan seluruh dokter terdaftar aktif. Pilih poli untuk menyaring, atau pilih dokter langsung.
+            </small>
         </div>
 
         <div class="form-group">
@@ -80,26 +83,70 @@
 @endsection
 
 @push('scripts')
+@php
+    $dokterItems = $dokters->map(fn ($d) => [
+        'id' => (string) $d->id,
+        'nama' => $d->nama,
+        'poli_id' => (string) ($d->poli_id ?? ''),
+        'poli_nama' => $d->poli?->nama_poli ?? 'Umum',
+        'spesialisasi' => $d->spesialisasi ?? '',
+    ])->values();
+@endphp
 <script>
+    const allDokters = @json($dokterItems);
     const poliSelect = document.getElementById('id_poli');
     const dokterSelect = document.getElementById('id_dokter');
+    const dokterHint = document.getElementById('dokterHint');
+    const initialDokterId = @json((string) old('id_dokter', ''));
 
-    function filterDokter() {
-        const poliId = poliSelect.value;
+    function renderDokterOptions(selectedValue) {
+        const poliId = String(poliSelect.value || '');
+        const matching = poliId
+            ? allDokters.filter(d => d.poli_id === poliId)
+            : allDokters;
 
-        Array.from(dokterSelect.options).forEach(option => {
-            if (!option.value) return;
+        const isFallback = poliId !== '' && matching.length === 0;
+        const listToShow = isFallback ? allDokters : matching;
 
-            const sesuai = String(option.dataset.poli) === String(poliId);
-            option.hidden = !sesuai;
+        dokterSelect.innerHTML = '<option value="">-- Pilih Dokter --</option>';
 
-            if (!sesuai && option.selected) {
-                dokterSelect.value = '';
+        listToShow.forEach(d => {
+            const opt = document.createElement('option');
+            opt.value = d.id;
+            opt.dataset.poli = d.poli_id;
+            opt.textContent = isFallback
+                ? `${d.nama} (${d.spesialisasi || 'Dokter'}) — Siaga dari ${d.poli_nama}`
+                : `${d.nama} (${d.spesialisasi || 'Dokter'}) — ${d.poli_nama}`;
+            if (String(selectedValue) === d.id) {
+                opt.selected = true;
             }
+            dokterSelect.appendChild(opt);
         });
+
+        if (listToShow.length === 0) {
+            dokterHint.textContent = 'Belum ada dokter aktif terdaftar. Hubungi administrator untuk menambahkan data dokter.';
+        } else if (!poliId) {
+            dokterHint.textContent = `Menampilkan seluruh ${listToShow.length} dokter terdaftar aktif. Pilih poli untuk menyaring, atau pilih dokter langsung.`;
+        } else if (isFallback) {
+            dokterHint.textContent = 'Poli ini belum memiliki dokter khusus; menampilkan semua dokter aktif yang siap melayani.';
+        } else {
+            dokterHint.textContent = `Menampilkan ${listToShow.length} dokter yang bertugas pada poli dipilih.`;
+        }
     }
 
-    poliSelect.addEventListener('change', filterDokter);
-    filterDokter();
+    poliSelect.addEventListener('change', () => {
+        const currentDoc = dokterSelect.value;
+        renderDokterOptions(currentDoc);
+    });
+
+    dokterSelect.addEventListener('change', () => {
+        const chosen = allDokters.find(d => d.id === String(dokterSelect.value));
+        if (chosen && !poliSelect.value && chosen.poli_id) {
+            poliSelect.value = chosen.poli_id;
+            renderDokterOptions(chosen.id);
+        }
+    });
+
+    renderDokterOptions(initialDokterId);
 </script>
 @endpush

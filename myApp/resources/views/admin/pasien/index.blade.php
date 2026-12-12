@@ -9,7 +9,7 @@
         <p class="muted">Daftar pasien terdaftar yang terhubung dengan akun pengguna dan kunjungan.</p>
     </div>
     <div class="actions">
-        <a href="{{ route('admin.users.create') }}" class="btn">+ Tambah Pasien via Pengguna</a>
+        <a href="{{ route('admin.users.create', ['role' => 'pasien']) }}" class="btn">+ Tambah Pasien via Pengguna</a>
         <a href="{{ route('admin.dashboard') }}" class="btn btn-secondary">← Dashboard</a>
     </div>
 </div>

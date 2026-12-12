@@ -53,4 +53,38 @@ class Dokter extends Model
             'id'
         );
     }
+
+    /**
+     * Sinkronkan user ber-role dokter yang belum memiliki baris profil dokter.
+     */
+    public static function syncMissingProfiles(): void
+    {
+        $dokterUsers = User::where('role', 'dokter')
+            ->whereDoesntHave('dokter')
+            ->get();
+
+        if ($dokterUsers->isEmpty()) {
+            return;
+        }
+
+        $defaultPoliId = Poli::where('status', 'aktif')->value('id') ?? Poli::value('id');
+        if (!$defaultPoliId) {
+            $defaultPoliId = Poli::create([
+                'nama_poli' => 'Poli Umum',
+                'deskripsi' => 'Pelayanan pemeriksaan kesehatan umum.',
+                'status' => 'aktif',
+            ])->id;
+        }
+
+        foreach ($dokterUsers as $user) {
+            static::firstOrCreate(
+                ['user_id' => $user->id],
+                [
+                    'poli_id' => $defaultPoliId,
+                    'nama' => $user->name,
+                    'spesialisasi' => 'Dokter Umum',
+                ]
+            );
+        }
+    }
 }

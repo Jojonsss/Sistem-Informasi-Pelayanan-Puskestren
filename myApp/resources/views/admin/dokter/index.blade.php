@@ -9,7 +9,7 @@
         <p class="muted">Daftar dokter yang terhubung ke poli dan pilihan dokter pada pendaftaran pasien.</p>
     </div>
     <div class="actions">
-        <a href="{{ route('admin.users.create') }}" class="btn">+ Tambah Dokter via Pengguna</a>
+        <a href="{{ route('admin.users.create', ['role' => 'dokter']) }}" class="btn">+ Tambah Dokter via Pengguna</a>
         <a href="{{ route('admin.dashboard') }}" class="btn btn-secondary">← Dashboard</a>
     </div>
 </div>

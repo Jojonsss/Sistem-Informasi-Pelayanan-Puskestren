@@ -59,7 +59,7 @@
         "id": "TC-PAS-002",
         "name": "Pendaftaran Kunjungan Berhasil",
         "status": "PASSED",
-        "actual": "Kunjungan ID #7 berhasil dibuat dengan nomor antrean '2', redirect ke http://localhost/pasien/antrean",
+        "actual": "Kunjungan ID #11 berhasil dibuat dengan nomor antrean 'P1-001', redirect ke http://localhost/pasien/antrean",
         "notes": ""
     },
     "TC-PAS-003": {
@@ -101,21 +101,21 @@
         "id": "TC-DOK-003",
         "name": "Simpan Pemeriksaan",
         "status": "PASSED",
-        "actual": "Pemeriksaan kunjungan #7 berhasil disimpan, status kunjungan berubah menjadi 'diperiksa'.",
+        "actual": "Pemeriksaan kunjungan #11 berhasil disimpan, status kunjungan berubah menjadi 'diperiksa'.",
         "notes": ""
     },
     "TC-DOK-004": {
         "id": "TC-DOK-004",
         "name": "Simpan Diagnosis",
         "status": "PASSED",
-        "actual": "Diagnosis untuk kunjungan #7 berhasil disimpan di database, redirect ke /dokter/diagnosis.",
+        "actual": "Diagnosis untuk kunjungan #11 berhasil disimpan di database, redirect ke /dokter/diagnosis.",
         "notes": ""
     },
     "TC-ADM-001": {
         "id": "TC-ADM-001",
         "name": "Tambah Pengguna Baru \u2014 Sukses",
         "status": "PASSED",
-        "actual": "User baru 'qatest.1795506565@example.com' berhasil dibuat di database dan redirect ke /admin/users.",
+        "actual": "User baru 'qatest.1797085094@example.com' berhasil dibuat di database dan redirect ke /admin/users.",
         "notes": ""
     },
     "TC-ADM-002": {

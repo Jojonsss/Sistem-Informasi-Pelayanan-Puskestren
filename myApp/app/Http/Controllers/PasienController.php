@@ -61,11 +61,23 @@ class PasienController extends Controller
     public function createKunjungan()
     {
         $pasien = $this->profilPasien();
+        Dokter::syncMissingProfiles();
 
-        $polis = Poli::where('status', 'aktif')->orderBy('nama_poli')->get();
-        $dokters = Dokter::with('poli')
-            ->whereHas('poli', fn ($q) => $q->where('status', 'aktif'))
-            ->whereHas('user', fn ($q) => $q->where('status', 'aktif'))
+        $polis = Poli::where('status', 'aktif')
+            ->withCount([
+                'dokters as dokters_aktif_count' => fn ($q) => $q->where(
+                    fn ($dq) => $dq->whereDoesntHave('user')
+                        ->orWhereHas('user', fn ($uq) => $uq->where('status', 'aktif'))
+                ),
+            ])
+            ->orderBy('nama_poli')
+            ->get();
+
+        $dokters = Dokter::with(['poli', 'user'])
+            ->where(
+                fn ($q) => $q->whereDoesntHave('user')
+                    ->orWhereHas('user', fn ($uq) => $uq->where('status', 'aktif'))
+            )
             ->orderBy('nama')
             ->get();
 
@@ -125,11 +137,29 @@ class PasienController extends Controller
                 ->withInput();
         }
 
-        $dokterSesuaiPoli = Dokter::where('id', $data['id_dokter'])
-            ->where('poli_id', $data['id_poli'])
+        $dokterAktif = Dokter::where('id', $data['id_dokter'])
+            ->where(
+                fn ($q) => $q->whereDoesntHave('user')
+                    ->orWhereHas('user', fn ($uq) => $uq->where('status', 'aktif'))
+            )
+            ->first();
+
+        if (!$dokterAktif) {
+            return back()
+                ->withErrors([
+                    'id_dokter' => 'Dokter yang dipilih sedang tidak aktif.',
+                ])
+                ->withInput();
+        }
+
+        $poliPunyaDokterAktif = Dokter::where('poli_id', $data['id_poli'])
+            ->where(
+                fn ($q) => $q->whereDoesntHave('user')
+                    ->orWhereHas('user', fn ($uq) => $uq->where('status', 'aktif'))
+            )
             ->exists();
 
-        if (!$dokterSesuaiPoli) {
+        if ($poliPunyaDokterAktif && (int) $dokterAktif->poli_id !== (int) $data['id_poli']) {
             return back()
                 ->withErrors([
                     'id_dokter' => 'Dokter tidak sesuai dengan poli yang dipilih.',

@@ -48,4 +48,18 @@ class Pasien extends Model
     {
         return $this->id;
     }
+
+    /**
+     * Sinkronkan user ber-role pasien yang belum memiliki baris profil pasien.
+     */
+    public static function syncMissingProfiles(): void
+    {
+        User::where('role', 'pasien')
+            ->whereDoesntHave('pasien')
+            ->get()
+            ->each(fn ($user) => static::firstOrCreate(
+                ['user_id' => $user->id],
+                ['jenis_pasien' => 'umum']
+            ));
+    }
 }

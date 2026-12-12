@@ -46,9 +46,9 @@
             <label for="role">Role *</label>
             <select id="role" name="role" required>
                 <option value="">-- Pilih Role --</option>
-                <option value="pasien" @selected(old('role') === 'pasien')>Pasien</option>
-                <option value="admin" @selected(old('role') === 'admin')>Admin</option>
-                <option value="dokter" @selected(old('role') === 'dokter')>Dokter</option>
+                <option value="pasien" @selected(old('role', request('role')) === 'pasien')>Pasien</option>
+                <option value="admin" @selected(old('role', request('role')) === 'admin')>Admin</option>
+                <option value="dokter" @selected(old('role', request('role')) === 'dokter')>Dokter</option>
             </select>
         </div>
 

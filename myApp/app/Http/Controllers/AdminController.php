@@ -58,6 +58,8 @@ class AdminController extends Controller
      */
     public function pasien(Request $request)
     {
+        Pasien::syncMissingProfiles();
+
         $query = Pasien::with('user')->withCount('kunjungans');
 
         if ($request->filled('cari')) {
@@ -144,6 +146,8 @@ class AdminController extends Controller
      */
     public function dokter()
     {
+        Dokter::syncMissingProfiles();
+
         $dokters = Dokter::with(['user', 'poli'])
             ->withCount('kunjungans')
             ->orderBy('nama')
