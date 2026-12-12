@@ -1,229 +1,115 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Riwayat Pasien | Puskestren</title>
+@extends('layouts.app')
 
-    <style>
-        * { box-sizing: border-box; }
+@section('title', 'Riwayat Pasien')
 
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f4f7f6;
-            color: #19352e;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 30px auto;
-            padding: 20px;
-        }
-
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .muted { color: #718078; }
-
-        .button {
-            display: inline-block;
-            padding: 10px 15px;
-            border-radius: 7px;
-            background: #047857;
-            color: white;
-            text-decoration: none;
-            font-size: 14px;
-        }
-
-        .secondary { background: #64748b; }
-
-        .card {
-            background: white;
-            padding: 22px;
-            margin-top: 22px;
-            border-radius: 14px;
-            box-shadow: 0 4px 18px #12352b0b;
-        }
-
-        .search {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-bottom: 20px;
-        }
-
-        input {
-            flex: 1;
-            min-width: 200px;
-            padding: 11px;
-            border: 1px solid #d9e2de;
-            border-radius: 7px;
-            font-size: 14px;
-        }
-
-        button {
-            border: 0;
-            cursor: pointer;
-            font: inherit;
-        }
-
-        .table-wrap { overflow-x: auto; }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 850px;
-        }
-
-        th, td {
-            padding: 13px 10px;
-            border-bottom: 1px solid #edf1ef;
-            text-align: left;
-            vertical-align: top;
-        }
-
-        th {
-            background: #f0f8f4;
-            color: #52645b;
-            font-size: 13px;
-        }
-
-        .detail {
-            background: #f0fdf4;
-            padding: 14px;
-            border-radius: 8px;
-            min-width: 200px;
-            white-space: normal;
-        }
-
-        .empty {
-            text-align: center;
-            padding: 30px;
-            color: #718078;
-        }
-
-        @media(max-width: 600px) {
-            .container { padding: 12px; }
-            .card { padding: 15px; }
-        }
-
-        @media print {
-            .no-print { display: none !important; }
-            body { background: white; }
-            .container { max-width: none; margin: 0; padding: 0; }
-            .card { box-shadow: none; }
-        }
-    </style>
-</head>
-
-<body>
-<main class="container">
-
-    <div class="header no-print">
-        <div>
-            <h1>Riwayat Pasien</h1>
-            <p class="muted">
-                Lihat catatan kunjungan, pemeriksaan, dan diagnosis pasien.
-            </p>
-        </div>
-
-        <a href="{{ route('dokter.dashboard') }}" class="button secondary">
-            ← Kembali ke Dashboard
-        </a>
+@section('content')
+<div class="page-header no-print">
+    <div>
+        <h1>Riwayat Pasien</h1>
+        <p class="muted">Lihat catatan kunjungan, pemeriksaan, dan diagnosis pasien.</p>
     </div>
 
-    <section class="card">
-        <div class="search no-print">
+    <div class="actions">
+        <button type="button" class="btn btn-info" onclick="window.print()">Cetak Riwayat</button>
+        <a href="{{ route('dokter.dashboard') }}" class="btn btn-secondary">← Dashboard</a>
+    </div>
+</div>
+
+<section class="card">
+    <div class="filters no-print">
+        <div class="filter-field">
             <input
                 type="text"
                 id="cariRiwayat"
-                placeholder="Cari nama pasien atau nomor identitas..."
+                placeholder="Cari nama pasien, nomor identitas, poli, atau diagnosis..."
             >
-
-            <button type="button" class="button" onclick="window.print()">
-                Cetak Riwayat
-            </button>
         </div>
+    </div>
 
-        <div class="table-wrap">
-            <table id="tabelRiwayat">
-                <thead>
-                    <tr>
-                        <th>No.</th>
-                        <th>Pasien</th>
-                        <th>Tanggal Kunjungan</th>
-                        <th>Keluhan</th>
-                        <th>Hasil Pemeriksaan</th>
-                        <th>Diagnosis dan Tindakan</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
+    <div class="table-wrap">
+        <table id="tabelRiwayat" style="min-width:920px;">
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Pasien</th>
+                    <th>Antrean & Poli</th>
+                    <th>Tanggal</th>
+                    <th>Keluhan</th>
+                    <th>Hasil Pemeriksaan</th>
+                    <th>Diagnosis dan Tindakan</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
 
-                <tbody>
-                @forelse($riwayat as $item)
-                    <tr>
-                        <td>{{ $loop->iteration }}</td>
+            <tbody>
+            @forelse($riwayat as $item)
+                <tr>
+                    <td>{{ $loop->iteration }}</td>
 
-                        <td>
-                            <strong>{{ $item->name }}</strong>
-                            <p class="muted">
-                                {{ $item->no_identitas ?: 'Nomor identitas belum diisi' }}
-                            </p>
-                        </td>
+                    <td>
+                        <a href="{{ route('dokter.pasien.detail', $item->pasien_id) }}" style="color:var(--primary);font-weight:700;text-decoration:none;">
+                            {{ $item->name }}
+                        </a>
+                        <p class="muted" style="font-size:12.5px;margin-top:4px;">
+                            {{ $item->no_identitas ?: 'Nomor identitas belum diisi' }}
+                        </p>
+                    </td>
 
-                        <td>{{ $item->tanggal_kunjungan }}</td>
+                    <td>
+                        <strong>{{ $item->nomor_antrian ?? '-' }}</strong><br>
+                        <span class="muted">{{ $item->nama_poli ?? '-' }}</span><br>
+                        <span class="muted" style="font-size:12.5px;">{{ $item->nama_dokter ?? '-' }}</span>
+                    </td>
 
-                        <td>{{ $item->keluhan ?: '-' }}</td>
+                    <td>{{ $item->tanggal_kunjungan }}</td>
 
-                        <td>
-                            <div class="detail">
-                                {{ $item->hasil_pemeriksaan ?: 'Belum ada hasil pemeriksaan.' }}
+                    <td>{{ $item->keluhan ?: '-' }}</td>
 
-                                @if($item->riwayat_penyakit)
-                                    <hr>
-                                    <strong>Riwayat penyakit:</strong>
-                                    <p>{{ $item->riwayat_penyakit }}</p>
-                                @endif
-                            </div>
-                        </td>
+                    <td>
+                        <div style="background:#f0fdf4;padding:11px;border-radius:8px;min-width:190px;">
+                            {{ $item->hasil_pemeriksaan ?: 'Belum ada hasil pemeriksaan.' }}
 
-                        <td>
-                            <div class="detail">
-                                <strong>Diagnosis:</strong>
-                                <p>{{ $item->diagnosis ?: 'Belum dicatat.' }}</p>
+                            @if($item->riwayat_penyakit)
+                                <hr style="border:0;border-top:1px solid #d1fae5;margin:8px 0;">
+                                <strong>Riwayat penyakit:</strong>
+                                <p style="margin:4px 0 0;">{{ $item->riwayat_penyakit }}</p>
+                            @endif
+                        </div>
+                    </td>
 
-                                <strong>Tindakan:</strong>
-                                <p>{{ $item->tindakan ?: '-' }}</p>
+                    <td>
+                        <div style="background:#f0fdf4;padding:11px;border-radius:8px;min-width:190px;">
+                            <strong>Diagnosis:</strong>
+                            <p style="margin:2px 0 6px;">{{ $item->diagnosis ?: 'Belum dicatat.' }}</p>
 
-                                @if($item->catatan)
-                                    <strong>Catatan:</strong>
-                                    <p>{{ $item->catatan }}</p>
-                                @endif
-                            </div>
-                        </td>
+                            <strong>Tindakan:</strong>
+                            <p style="margin:2px 0 0;">{{ $item->tindakan ?: '-' }}</p>
 
-                        <td>{{ ucfirst($item->status) }}</td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="7" class="empty">
-                            Belum ada riwayat kunjungan pasien.
-                        </td>
-                    </tr>
-                @endforelse
-                </tbody>
-            </table>
-        </div>
-    </section>
+                            @if($item->catatan)
+                                <strong style="display:block;margin-top:6px;">Catatan:</strong>
+                                <p style="margin:2px 0 0;">{{ $item->catatan }}</p>
+                            @endif
+                        </div>
+                    </td>
 
-</main>
+                    <td>
+                        <span class="badge badge-{{ $item->status }}">{{ ucfirst($item->status) }}</span>
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="8" class="empty-state">
+                        Belum ada riwayat kunjungan pasien.
+                    </td>
+                </tr>
+            @endforelse
+            </tbody>
+        </table>
+    </div>
+</section>
+@endsection
 
+@push('scripts')
 <script>
     document.getElementById('cariRiwayat').addEventListener('input', function () {
         const kata = this.value.toLowerCase();
@@ -235,6 +121,4 @@
         });
     });
 </script>
-
-</body>
-</html>
+@endpush

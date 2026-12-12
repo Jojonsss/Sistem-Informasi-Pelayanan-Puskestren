@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Dokter;
 use App\Models\Pasien;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -13,6 +14,10 @@ class DokterController extends Controller
      */
     public function dashboard()
     {
+        $dokterProfil = Dokter::with('poli')
+            ->where('user_id', auth()->id())
+            ->first();
+
         $totalPasien = Pasien::count();
 
         $kunjunganHariIni = DB::table('kunjungans')
@@ -34,18 +39,28 @@ class DokterController extends Controller
         $kunjunganTerbaru = DB::table('kunjungans as k')
             ->join('pasiens as p', 'p.id', '=', 'k.pasien_id')
             ->join('users as u', 'u.id', '=', 'p.user_id')
+            ->leftJoin('polis as pl', 'pl.id', '=', 'k.poli_id')
+            ->leftJoin('dokters as d', 'd.id', '=', 'k.dokter_id')
+            ->leftJoin('antreans as a', 'a.kunjungan_id', '=', 'k.id')
             ->select(
                 'k.id',
+                'p.id as pasien_id',
                 'u.name',
                 'k.tanggal_kunjungan',
                 'k.status',
-                'k.keluhan'
+                'k.keluhan',
+                'pl.nama_poli',
+                'd.nama as nama_dokter',
+                'a.nomor_antrian',
+                'a.status as antrean_status'
             )
             ->orderByDesc('k.tanggal_kunjungan')
+            ->orderByDesc('k.id')
             ->limit(5)
             ->get();
 
         return view('dokter.dashboard', compact(
+            'dokterProfil',
             'totalPasien',
             'kunjunganHariIni',
             'menunggu',
@@ -112,24 +127,40 @@ $query = DB::table('pasiens as p')
                 'p.no_identitas',
                 'p.alamat',
                 'p.no_hp',
-                'u.name'
+                'u.name',
+                'u.email'
             )
             ->first();
 
         abort_if(!$pasien, 404, 'Data pasien tidak ditemukan.');
 
-        $kunjungans = DB::table('kunjungans')
-    ->where('pasien_id', $id)
-    ->select(
-        'id',
-        'tanggal_kunjungan',
-        'keluhan',
-        'status'
-    )
-    ->orderByDesc('tanggal_kunjungan')
-    ->get();
+        $kunjungans = DB::table('kunjungans as k')
+            ->leftJoin('polis as pl', 'pl.id', '=', 'k.poli_id')
+            ->leftJoin('dokters as d', 'd.id', '=', 'k.dokter_id')
+            ->leftJoin('antreans as a', 'a.kunjungan_id', '=', 'k.id')
+            ->leftJoin('pemeriksaans as pm', 'pm.kunjungan_id', '=', 'k.id')
+            ->leftJoin('diagnoses as dg', 'dg.kunjungan_id', '=', 'k.id')
+            ->where('k.pasien_id', $id)
+            ->select(
+                'k.id',
+                'k.tanggal_kunjungan',
+                'k.keluhan',
+                'k.status',
+                'pl.nama_poli',
+                'd.nama as nama_dokter',
+                'a.nomor_antrian',
+                'a.status as antrean_status',
+                'pm.hasil_pemeriksaan',
+                'pm.riwayat_penyakit',
+                'dg.diagnosis',
+                'dg.tindakan',
+                'dg.catatan'
+            )
+            ->orderByDesc('k.tanggal_kunjungan')
+            ->orderByDesc('k.id')
+            ->get();
 
-        return view('dokter.pasien.detail', compact(
+        return view('dokter.detail', compact(
             'pasien',
             'kunjungans'
         ));
@@ -244,14 +275,24 @@ $query = DB::table('pasiens as p')
     $query = DB::table('kunjungans as k')
         ->join('pasiens as p', 'p.id', '=', 'k.pasien_id')
         ->join('users as u', 'u.id', '=', 'p.user_id')
+        ->leftJoin('polis as pl', 'pl.id', '=', 'k.poli_id')
+        ->leftJoin('dokters as d', 'd.id', '=', 'k.dokter_id')
+        ->leftJoin('antreans as a', 'a.kunjungan_id', '=', 'k.id')
         ->leftJoin('pemeriksaans as pm', 'pm.kunjungan_id', '=', 'k.id')
         ->select(
             'k.id as kunjungan_id',
+            'p.id as pasien_id',
             'u.name',
             'k.tanggal_kunjungan',
             'k.keluhan',
             'k.status',
-            'pm.id as pemeriksaan_id'
+            'pl.nama_poli',
+            'd.nama as nama_dokter',
+            'a.nomor_antrian',
+            'a.status as antrean_status',
+            'pm.id as pemeriksaan_id',
+            'pm.riwayat_penyakit',
+            'pm.hasil_pemeriksaan'
         );
 
     if ($request->filled('status')) {
@@ -264,10 +305,41 @@ $query = DB::table('pasiens as p')
 
     $kunjungans = $query
         ->orderByDesc('k.tanggal_kunjungan')
+        ->orderByDesc('k.id')
         ->get();
 
     return view('dokter.pemeriksaan.index', compact('kunjungans'));
 }
+
+    /**
+     * Memanggil antrean pasien agar menerima notifikasi di portal pasien.
+     */
+    public function panggilAntrean($kunjunganId)
+    {
+        $antrean = DB::table('antreans')
+            ->where('kunjungan_id', $kunjunganId)
+            ->first();
+
+        if (!$antrean) {
+            return redirect()->route('dokter.pemeriksaan')
+                ->with('error', 'Data antrean untuk kunjungan ini tidak ditemukan.');
+        }
+
+        if (in_array($antrean->status, ['selesai', 'dibatalkan'])) {
+            return redirect()->route('dokter.pemeriksaan')
+                ->with('error', 'Antrean yang sudah selesai atau dibatalkan tidak dapat dipanggil.');
+        }
+
+        DB::table('antreans')
+            ->where('id', $antrean->id)
+            ->update([
+                'status' => 'dipanggil',
+                'updated_at' => now(),
+            ]);
+
+        return redirect()->route('dokter.pemeriksaan')
+            ->with('success', 'Pasien nomor antrean ' . $antrean->nomor_antrian . ' berhasil dipanggil.');
+    }
 
     /**
      * Menyimpan hasil pemeriksaan pasien.
@@ -320,6 +392,14 @@ if (in_array($kunjungan->status, ['selesai', 'dibatalkan'])) {
                 'status' => 'diperiksa',
                 'updated_at' => now(),
             ]);
+
+        DB::table('antreans')
+            ->where('kunjungan_id', $kunjunganId)
+            ->whereNotIn('status', ['selesai', 'dibatalkan'])
+            ->update([
+                'status' => 'dilayani',
+                'updated_at' => now(),
+            ]);
     });
 
     return redirect()->route('dokter.pemeriksaan')
@@ -333,12 +413,20 @@ public function diagnosis()
     $kunjungans = DB::table('kunjungans as k')
         ->join('pasiens as p', 'p.id', '=', 'k.pasien_id')
         ->join('users as u', 'u.id', '=', 'p.user_id')
+        ->leftJoin('polis as pl', 'pl.id', '=', 'k.poli_id')
+        ->leftJoin('dokters as d', 'd.id', '=', 'k.dokter_id')
+        ->leftJoin('antreans as a', 'a.kunjungan_id', '=', 'k.id')
         ->leftJoin('pemeriksaans as pm', 'pm.kunjungan_id', '=', 'k.id')
         ->leftJoin('diagnoses as dg', 'dg.kunjungan_id', '=', 'k.id')
         ->select(
             'k.id as kunjungan_id',
+            'p.id as pasien_id',
             'u.name',
             'k.tanggal_kunjungan',
+            'k.status',
+            'pl.nama_poli',
+            'd.nama as nama_dokter',
+            'a.nomor_antrian',
             'pm.hasil_pemeriksaan',
             'dg.id as diagnosis_id',
             'dg.diagnosis',
@@ -346,6 +434,7 @@ public function diagnosis()
             'dg.catatan'
         )
         ->orderByDesc('k.tanggal_kunjungan')
+        ->orderByDesc('k.id')
         ->get();
 
     return view('dokter.diagnosis.index', compact('kunjungans'));
@@ -371,10 +460,6 @@ public function simpanDiagnosis(Request $request, $kunjunganId)
             ->with('error', 'Pasien harus menjalani pemeriksaan terlebih dahulu.');
     }
 
-    $sudahAda = DB::table('diagnoses')
-        ->where('kunjungan_id', $kunjunganId)
-        ->exists();
-
     $data = [
         'diagnosis' => $request->diagnosis,
         'tindakan' => $request->tindakan,
@@ -383,23 +468,37 @@ public function simpanDiagnosis(Request $request, $kunjunganId)
         'updated_at' => now(),
     ];
 
-    if ($sudahAda) {
-        DB::table('diagnoses')
+    DB::transaction(function () use ($kunjunganId, $data) {
+        $sudahAda = DB::table('diagnoses')
             ->where('kunjungan_id', $kunjunganId)
-            ->update($data);
-    } else {
-        $data['kunjungan_id'] = $kunjunganId;
-        $data['created_at'] = now();
+            ->exists();
 
-        DB::table('diagnoses')->insert($data);
-    }
+        if ($sudahAda) {
+            DB::table('diagnoses')
+                ->where('kunjungan_id', $kunjunganId)
+                ->update($data);
+        } else {
+            $data['kunjungan_id'] = $kunjunganId;
+            $data['created_at'] = now();
 
-    DB::table('kunjungans')
-        ->where('id', $kunjunganId)
-        ->update([
-            'status' => 'selesai',
-            'updated_at' => now(),
-        ]);
+            DB::table('diagnoses')->insert($data);
+        }
+
+        DB::table('kunjungans')
+            ->where('id', $kunjunganId)
+            ->update([
+                'status' => 'selesai',
+                'updated_at' => now(),
+            ]);
+
+        DB::table('antreans')
+            ->where('kunjungan_id', $kunjunganId)
+            ->whereNotIn('status', ['dibatalkan'])
+            ->update([
+                'status' => 'selesai',
+                'updated_at' => now(),
+            ]);
+    });
 
     return redirect()->route('dokter.diagnosis')
         ->with('success', 'Diagnosis berhasil disimpan.');
@@ -413,6 +512,9 @@ public function riwayat()
     $riwayat = DB::table('kunjungans as k')
         ->join('pasiens as p', 'p.id', '=', 'k.pasien_id')
         ->join('users as u', 'u.id', '=', 'p.user_id')
+        ->leftJoin('polis as pl', 'pl.id', '=', 'k.poli_id')
+        ->leftJoin('dokters as d', 'd.id', '=', 'k.dokter_id')
+        ->leftJoin('antreans as a', 'a.kunjungan_id', '=', 'k.id')
         ->leftJoin('pemeriksaans as pm', 'pm.kunjungan_id', '=', 'k.id')
         ->leftJoin('diagnoses as dg', 'dg.kunjungan_id', '=', 'k.id')
         ->select(
@@ -423,6 +525,9 @@ public function riwayat()
             'k.tanggal_kunjungan',
             'k.keluhan',
             'k.status',
+            'pl.nama_poli',
+            'd.nama as nama_dokter',
+            'a.nomor_antrian',
             'pm.hasil_pemeriksaan',
             'pm.riwayat_penyakit',
             'dg.diagnosis',
@@ -431,6 +536,7 @@ public function riwayat()
             'dg.tanggal_diagnosis'
         )
         ->orderByDesc('k.tanggal_kunjungan')
+        ->orderByDesc('k.id')
         ->get();
 
     return view('dokter.riwayat.index', compact('riwayat'));

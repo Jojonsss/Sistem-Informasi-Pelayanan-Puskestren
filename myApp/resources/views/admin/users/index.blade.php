@@ -1,169 +1,29 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Management Pengguna - Puskestren</title>
+@extends('layouts.app')
 
-    <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f3f4f6;
-        }
+@section('title', 'Management Pengguna')
 
-        .navbar {
-            background: #7c3aed;
-            color: white;
-            padding: 18px 30px;
-        }
+@section('content')
+<div class="page-header">
+    <div>
+        <h1>Management Pengguna</h1>
+        <p class="muted">Daftar seluruh pengguna sistem yang terhubung ke profil Pasien, Dokter, dan Admin.</p>
+    </div>
 
-        .container {
-            max-width: 1200px;
-            margin: 30px auto;
-            padding: 0 20px;
-        }
-
-        .card {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-        }
-
-        .top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-        }
-
-        .btn {
-            display: inline-block;
-            padding: 10px 16px;
-            border-radius: 8px;
-            text-decoration: none;
-            color: white;
-            border: none;
-            cursor: pointer;
-        }
-
-        .btn-primary {
-            background: #2563eb;
-        }
-
-        .btn-warning {
-            background: #f59e0b;
-        }
-
-        .btn-danger {
-            background: #dc2626;
-        }
-
-        .btn-secondary {
-            background: #6b7280;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        th, td {
-            padding: 12px;
-            border-bottom: 1px solid #ddd;
-            text-align: left;
-        }
-
-        th {
-            background: #f9fafb;
-        }
-
-        .badge {
-            padding: 5px 10px;
-            border-radius: 20px;
-            font-size: 13px;
-        }
-
-        .aktif {
-            background: #dcfce7;
-            color: #166534;
-        }
-
-        .nonaktif {
-            background: #fee2e2;
-            color: #991b1b;
-        }
-
-        .success {
-            padding: 12px;
-            background: #dcfce7;
-            color: #166534;
-            border-radius: 8px;
-            margin-bottom: 15px;
-        }
-
-        .error {
-            padding: 12px;
-            background: #fee2e2;
-            color: #991b1b;
-            border-radius: 8px;
-            margin-bottom: 15px;
-        }
-
-        .actions {
-            display: flex;
-            gap: 6px;
-        }
-    </style>
-</head>
-
-<body>
-
-<div class="navbar">
-    <strong>Puskestren</strong> — Management Pengguna
+    <div class="actions">
+        <a href="{{ route('admin.dashboard') }}" class="btn btn-secondary">← Dashboard</a>
+        <a href="{{ route('admin.users.create') }}" class="btn">+ Tambah Pengguna</a>
+    </div>
 </div>
 
-<div class="container">
-
-    <div class="card">
-
-        <div class="top">
-            <div>
-                <h1>Management Pengguna</h1>
-                <p>Daftar seluruh pengguna sistem.</p>
-            </div>
-
-            <div>
-                <a href="{{ route('admin.dashboard') }}" class="btn btn-secondary">
-                    Dashboard
-                </a>
-
-                <a href="{{ route('admin.users.create') }}" class="btn btn-primary">
-                    + Tambah Pengguna
-                </a>
-            </div>
-        </div>
-
-        @if (session('success'))
-            <div class="success">
-                {{ session('success') }}
-            </div>
-        @endif
-
-        @if ($errors->any())
-            <div class="error">
-                {{ $errors->first() }}
-            </div>
-        @endif
-
+<div class="card">
+    <div class="table-wrap">
         <table>
             <thead>
                 <tr>
                     <th>ID</th>
                     <th>Nama</th>
                     <th>Email</th>
-                    <th>Role</th>
+                    <th>Role & Profil Terhubung</th>
                     <th>Status</th>
                     <th>Aksi</th>
                 </tr>
@@ -174,27 +34,39 @@
                     <tr>
                         <td>{{ $user->id }}</td>
 
-                        <td>{{ $user->name }}</td>
+                        <td><strong>{{ $user->name }}</strong></td>
 
                         <td>{{ $user->email }}</td>
 
                         <td>
-                            {{ ucfirst($user->role) }}
+                            <strong>{{ ucfirst($user->role) }}</strong>
+                            @if ($user->role === 'pasien' && $user->pasien)
+                                <div class="muted" style="font-size:12.5px;">
+                                    Pasien {{ ucfirst($user->pasien->jenis_pasien) }}
+                                    @if ($user->pasien->no_identitas)
+                                        · ID: {{ $user->pasien->no_identitas }}
+                                    @endif
+                                </div>
+                            @elseif ($user->role === 'dokter' && $user->dokter)
+                                <div class="muted" style="font-size:12.5px;">
+                                    {{ $user->dokter->poli?->nama_poli ?? 'Belum ada poli' }} · {{ $user->dokter->spesialisasi }}
+                                </div>
+                            @elseif ($user->role === 'admin' && $user->admin)
+                                <div class="muted" style="font-size:12.5px;">
+                                    Profil Admin Terhubung
+                                </div>
+                            @endif
                         </td>
 
                         <td>
-                            <span class="badge {{ $user->status }}">
+                            <span class="badge badge-{{ $user->status }}">
                                 {{ ucfirst($user->status) }}
                             </span>
                         </td>
 
                         <td>
                             <div class="actions">
-
-                                <a
-                                    href="{{ route('admin.users.edit', $user) }}"
-                                    class="btn btn-warning"
-                                >
+                                <a href="{{ route('admin.users.edit', $user) }}" class="btn btn-warning btn-sm">
                                     Edit
                                 </a>
 
@@ -202,39 +74,29 @@
                                     <form
                                         action="{{ route('admin.users.destroy', $user) }}"
                                         method="POST"
+                                        style="margin:0;"
                                         onsubmit="return confirm('Yakin ingin menghapus pengguna ini?')"
                                     >
                                         @csrf
                                         @method('DELETE')
 
-                                        <button
-                                            type="submit"
-                                            class="btn btn-danger"
-                                        >
+                                        <button type="submit" class="btn btn-danger btn-sm">
                                             Hapus
                                         </button>
                                     </form>
                                 @endif
-
                             </div>
                         </td>
                     </tr>
-
                 @empty
-
                     <tr>
-                        <td colspan="6">
+                        <td colspan="6" class="empty-state">
                             Belum ada data pengguna.
                         </td>
                     </tr>
-
                 @endforelse
             </tbody>
         </table>
-
     </div>
-
 </div>
-
-</body>
-</html>
+@endsection

@@ -20,13 +20,10 @@ class PasienController extends Controller
             abort(401, 'Silakan login terlebih dahulu.');
         }
 
-        $pasien = Pasien::where('user_id', $user->id)->first();
-
-        if (!$pasien) {
-            abort(404, 'Profil pasien belum terhubung dengan akun ini.');
-        }
-
-        return $pasien;
+        return Pasien::firstOrCreate(
+            ['user_id' => $user->id],
+            ['jenis_pasien' => 'umum']
+        );
     }
 
     public function dashboard()
@@ -42,15 +39,22 @@ class PasienController extends Controller
             'kunjungan',
             fn ($q) => $q->where('pasien_id', $pasien->id)
         )
-            ->whereIn('status', ['menunggu', 'dipanggil'])
+            ->whereIn('status', ['menunggu', 'dipanggil', 'dilayani'])
             ->with(['kunjungan.poli', 'kunjungan.dokter'])
+            ->latest('id')
+            ->first();
+
+        $kunjunganTerakhir = Kunjungan::where('pasien_id', $pasien->id)
+            ->with(['poli', 'dokter', 'pemeriksaan', 'diagnosis'])
+            ->orderByDesc('tanggal_kunjungan')
             ->latest('id')
             ->first();
 
         return view('pasien.dashboard', compact(
             'pasien',
             'totalKunjungan',
-            'antreanAktif'
+            'antreanAktif',
+            'kunjunganTerakhir'
         ));
     }
 
@@ -59,7 +63,11 @@ class PasienController extends Controller
         $pasien = $this->profilPasien();
 
         $polis = Poli::where('status', 'aktif')->orderBy('nama_poli')->get();
-        $dokters = Dokter::with('poli')->orderBy('nama')->get();
+        $dokters = Dokter::with('poli')
+            ->whereHas('poli', fn ($q) => $q->where('status', 'aktif'))
+            ->whereHas('user', fn ($q) => $q->where('status', 'aktif'))
+            ->orderBy('nama')
+            ->get();
 
         return view('pasien.pendaftaran', compact(
             'pasien',
@@ -104,7 +112,19 @@ class PasienController extends Controller
             'keluhan_awal.max' => 'Keluhan awal maksimal 2000 karakter.',
         ]);
 
-        // Pastikan dokter benar-benar terdaftar pada poli yang dipilih.
+        // Pastikan poli aktif dan dokter benar-benar terdaftar pada poli yang dipilih.
+        $poliAktif = Poli::where('id', $data['id_poli'])
+            ->where('status', 'aktif')
+            ->exists();
+
+        if (!$poliAktif) {
+            return back()
+                ->withErrors([
+                    'id_poli' => 'Poli yang dipilih sedang tidak aktif.',
+                ])
+                ->withInput();
+        }
+
         $dokterSesuaiPoli = Dokter::where('id', $data['id_dokter'])
             ->where('poli_id', $data['id_poli'])
             ->exists();
@@ -136,7 +156,7 @@ class PasienController extends Controller
 
             Antrean::create([
                 'kunjungan_id' => $kunjungan->id,
-                'nomor_antrian' => (string) $nomorBerikutnya,
+                'nomor_antrian' => 'P' . $data['id_poli'] . '-' . str_pad((string) $nomorBerikutnya, 3, '0', STR_PAD_LEFT),
                 'status' => 'menunggu',
                 'waktu_daftar' => now(),
             ]);
@@ -170,8 +190,9 @@ class PasienController extends Controller
             'pasien_id',
             $pasien->id
         )
-            ->with(['poli', 'dokter', 'antrean'])
+            ->with(['poli', 'dokter', 'antrean', 'pemeriksaan', 'diagnosis'])
             ->orderByDesc('tanggal_kunjungan')
+            ->latest('id')
             ->get();
 
         return view('pasien.riwayat', compact('kunjungans'));
@@ -186,8 +207,20 @@ class PasienController extends Controller
             fn ($q) => $q->where('pasien_id', $pasien->id)
         )
             ->with(['kunjungan.poli', 'kunjungan.dokter'])
-            ->whereIn('status', ['menunggu', 'dipanggil'])
-            ->get();
+            ->latest('id')
+            ->get()
+            ->map(function (Antrean $antrean) {
+                return [
+                    'id' => $antrean->id,
+                    'id_antrean' => $antrean->id,
+                    'nomor_antrian' => $antrean->nomor_antrian,
+                    'nomor_antrean' => $antrean->nomor_antrian,
+                    'status' => $antrean->status,
+                    'poli' => $antrean->kunjungan?->poli?->nama_poli,
+                    'dokter' => $antrean->kunjungan?->dokter?->nama,
+                    'tanggal' => $antrean->kunjungan?->tanggal_kunjungan?->format('d-m-Y'),
+                ];
+            });
 
         return response()->json($antreans);
     }

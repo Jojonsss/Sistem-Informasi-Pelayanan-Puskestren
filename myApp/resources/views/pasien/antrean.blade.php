@@ -1,120 +1,71 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Antrean Saya</title>
+@extends('layouts.app')
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f3f4f6;
-            padding: 25px;
-            color: #1f2937;
-        }
+@section('title', 'Antrean Saya')
 
-        .card {
-            max-width: 850px;
-            margin: auto;
-            padding: 24px;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px #0000000d;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        th, td {
-            text-align: left;
-            padding: 12px;
-            border-bottom: 1px solid #ddd;
-        }
-
-        .notice {
-            padding: 14px;
-            margin: 16px 0;
-            border-radius: 8px;
-            background: #eff6ff;
-        }
-
-        .called {
-            background: #dcfce7;
-            color: #166534;
-            font-weight: bold;
-        }
-
-        button {
-            padding: 10px 14px;
-            border: 0;
-            border-radius: 8px;
-            background: #2563eb;
-            color: white;
-            cursor: pointer;
-            margin: 5px 0;
-        }
-
-        @media (max-width: 600px) {
-            body { padding: 10px; }
-            .card { padding: 14px; overflow-x: auto; }
-            th, td { padding: 8px; }
-        }
-    </style>
-</head>
-<body>
-<div class="card">
-    <h1>Antrean Saya</h1>
-
-    @if (session('success'))
-        <p>{{ session('success') }}</p>
-    @endif
-
-    <div class="notice" id="notification-status">
-        Aktifkan notifikasi agar kamu mendapat pemberitahuan saat antrean dipanggil.
-        <br>
-        <button type="button" id="enable-notifications">
-            Aktifkan Notifikasi
-        </button>
-        <button type="button" id="enable-sound">
-            Aktifkan Suara
-        </button>
-        <p id="message" aria-live="polite">
-            Status notifikasi belum diperiksa.
-        </p>
+@section('content')
+<div class="page-header">
+    <div>
+        <h1>Antrean Saya</h1>
+        <p class="muted">Pemantauan status antrean secara otomatis setiap 5 detik.</p>
     </div>
-
-    <table>
-        <thead>
-            <tr>
-                <th>Nomor</th>
-                <th>Tanggal</th>
-                <th>Poli</th>
-                <th>Dokter</th>
-                <th>Status</th>
-            </tr>
-        </thead>
-        <tbody id="queue-table">
-        @forelse ($antreans as $antrean)
-            <tr>
-                <td>{{ $antrean->nomor_antrean }}</td>
-                <td>{{ $antrean->kunjungan?->tanggal?->format('d-m-Y') }}</td>
-                <td>{{ $antrean->kunjungan?->poli?->nama_poli }}</td>
-                <td>{{ $antrean->kunjungan?->dokter?->nama }}</td>
-                <td>{{ ucfirst($antrean->status) }}</td>
-            </tr>
-        @empty
-            <tr>
-                <td colspan="5">Belum ada data antrean.</td>
-            </tr>
-        @endforelse
-        </tbody>
-    </table>
-
-    <p><a href="{{ route('pasien.dashboard') }}">Kembali ke Dashboard</a></p>
+    <div class="actions">
+        <a href="{{ route('pasien.pendaftaran') }}" class="btn">+ Daftar Kunjungan</a>
+        <a href="{{ route('pasien.dashboard') }}" class="btn btn-secondary">← Dashboard</a>
+    </div>
 </div>
 
+<div class="alert alert-info" id="notification-status">
+    <div>Aktifkan notifikasi agar kamu mendapat pemberitahuan saat antrean dipanggil oleh dokter atau admin.</div>
+    <div class="actions" style="margin-top:10px;">
+        <button type="button" class="btn btn-info btn-sm" id="enable-notifications">
+            Aktifkan Notifikasi
+        </button>
+        <button type="button" class="btn btn-sm" id="enable-sound">
+            Aktifkan Suara
+        </button>
+    </div>
+    <p id="message" aria-live="polite" style="margin:10px 0 0;font-weight:600;">
+        Status notifikasi belum diperiksa.
+    </p>
+</div>
+
+<div class="card">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nomor Antrean</th>
+                    <th>Tanggal</th>
+                    <th>Poli</th>
+                    <th>Dokter</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="queue-table">
+            @forelse ($antreans as $antrean)
+                <tr data-antrean-id="{{ $antrean->id }}">
+                    <td><strong>{{ $antrean->nomor_antrean }}</strong></td>
+                    <td>{{ $antrean->kunjungan?->tanggal?->format('d-m-Y') }}</td>
+                    <td>{{ $antrean->kunjungan?->poli?->nama_poli }}</td>
+                    <td>{{ $antrean->kunjungan?->dokter?->nama }}</td>
+                    <td class="status-cell">
+                        <span class="badge badge-{{ $antrean->status }}">
+                            {{ ucfirst($antrean->status) }}
+                        </span>
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="5" class="empty-state">Belum ada data antrean.</td>
+                </tr>
+            @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
+@endsection
+
+@push('scripts')
 <script>
 (() => {
     const statusUrl = @json(route('pasien.status-antrean'));
@@ -130,6 +81,11 @@
 
     function showMessage(text) {
         message.textContent = text;
+    }
+
+    function capitalize(str) {
+        if (!str) return '';
+        return str.charAt(0).toUpperCase() + str.slice(1);
     }
 
     async function enableNotifications() {
@@ -164,7 +120,7 @@
             await audioContext.resume();
             soundEnabled = true;
             playAlert();
-            showMessage('Suara aktif. Pastikan volume HP tidak dimatikan.');
+            showMessage('Suara aktif. Pastikan volume perangkat tidak dimatikan.');
         } catch (error) {
             showMessage('Suara tidak bisa diaktifkan. Coba tekan tombol lagi.');
         }
@@ -203,7 +159,8 @@
     }
 
     function notifyCalled(item) {
-        const text = 'Nomor antrean ' + item.nomor_antrean +
+        const nomor = item.nomor_antrean ?? item.nomor_antrian ?? '';
+        const text = 'Nomor antrean ' + nomor +
             ' sedang dipanggil' +
             (item.poli ? ' di ' + item.poli : '') + '.';
 
@@ -219,12 +176,20 @@
             try {
                 new Notification('Antrean Anda Dipanggil', {
                     body: text,
-                    tag: 'antrean-' + item.id_antrean
+                    tag: 'antrean-' + (item.id_antrean ?? item.id)
                 });
             } catch (error) {
                 // Pesan pada halaman tetap ditampilkan.
             }
         }
+    }
+
+    function updateTableRow(id, status) {
+        const row = document.querySelector(`tr[data-antrean-id="${id}"]`);
+        if (!row) return;
+        const cell = row.querySelector('.status-cell');
+        if (!cell) return;
+        cell.innerHTML = `<span class="badge badge-${status}">${capitalize(status)}</span>`;
     }
 
     async function checkQueue() {
@@ -258,6 +223,7 @@
 
                 const status = String(item.status ?? '').toLowerCase();
                 currentStatuses.set(id, status);
+                updateTableRow(id, status);
 
                 if (status === 'dipanggil') {
                     if (initialized && previousStatuses.get(id) !== 'dipanggil') {
@@ -282,5 +248,4 @@
     setInterval(checkQueue, 5000);
 })();
 </script>
-</body>
-</html>
+@endpush
